@@ -73,14 +73,16 @@ body{background:var(--paper);color:var(--ink);font-family:"Helvetica Neue",Helve
 .badge{position:absolute;right:6px;bottom:6px;background:var(--red);color:#fff;font-weight:800;letter-spacing:.3px;
  white-space:nowrap;border-radius:2px}
 .txt{padding:5px 8px 0 8px}
-.kick{font-size:9px;font-weight:800;letter-spacing:.5px;color:var(--red);white-space:nowrap;overflow:hidden;text-transform:uppercase}
+.kick{font-size:9.4px;font-weight:800;letter-spacing:.5px;color:var(--red);white-space:nowrap;overflow:hidden;text-transform:uppercase}
 .kick span{color:var(--grey)}
 .hd{font-family:Georgia,serif;font-weight:700;color:var(--ink);letter-spacing:-.2px}
 .fx{color:#2c2820}
 .fx b{color:var(--red)}
+.why{font-size:10.6px;line-height:13px;margin-top:3px;color:#2c2820;white-space:nowrap;overflow:hidden}
+.why b{font-size:9px;letter-spacing:.5px;color:var(--navy);margin-right:3px}
 .foot{position:absolute;left:8px;right:8px;bottom:5px;display:flex;justify-content:space-between;align-items:center;
  white-space:nowrap}
-.src{font-size:8.6px;font-weight:700;color:var(--grey);letter-spacing:.3px;text-transform:uppercase;overflow:hidden}
+.src{font-size:8.9px;font-weight:700;color:var(--grey);letter-spacing:.3px;text-transform:uppercase;overflow:hidden}
 .tier{color:#fff;font-size:8px;font-weight:800;letter-spacing:.5px;padding:0 5px;line-height:14px;border-radius:7px;flex:none}
 
 .big .hd{font-size:18.6px;line-height:20.4px;margin-top:3px}
@@ -102,12 +104,12 @@ body{background:var(--paper);color:var(--ink);font-family:"Helvetica Neue",Helve
 
 #also{position:absolute;background:var(--card);border:1px solid var(--rule);border-radius:3px;overflow:hidden}
 #alsol{display:grid;grid-template-columns:1fr 1fr 1fr;grid-auto-flow:column;column-gap:12px;padding:3px 7px 0 7px}
-.al{font-size:10.2px;line-height:13px;height:14px;white-space:nowrap;overflow:hidden;border-bottom:1px dotted #ddd2b8;
+.al{font-size:10.7px;font-weight:500;line-height:13px;height:14px;white-space:nowrap;overflow:hidden;border-bottom:1px dotted #ddd2b8;
  display:flex;gap:3px;align-items:baseline}
 .al .n{color:var(--red);font-weight:800;width:15px;flex:none;text-align:right}
 .al .p{font-weight:800;flex:none}
 .al .t{overflow:hidden;text-overflow:clip}
-.al .o{color:var(--grey);font-size:8.4px;flex:none;margin-left:auto;padding-left:2px}
+.al .o{color:var(--grey);font-size:8.8px;flex:none;margin-left:auto;padding-left:2px}
 .al .sq{width:6px;height:6px;border-radius:1px;flex:none;align-self:center}
 
 #check{background:#fbeeea;border:1.5px solid var(--red);border-radius:3px;font-size:10px;line-height:12.8px;padding:4px 8px;
@@ -125,7 +127,11 @@ body{background:var(--paper);color:var(--ink);font-family:"Helvetica Neue",Helve
 # list lines in larger type and gives the cards bigger headlines, for a page that still reads
 # when it is shown small. PAGE_STYLE picks one (the committed page.png names its style in the README).
 LAYOUTS = {
-    "dense": dict(list_rows=15, row_h=14.0, small_h=156, extra_css=""),
+    "dense": dict(list_rows=15, row_h=14.0, small_h=156, extra_css="""
+.al{font-family:"Avenir Next Condensed","Arial Narrow",sans-serif;font-size:12.6px;line-height:13.4px;font-weight:500}
+.al .p{font-weight:700}
+.al .o{font-size:10px;font-weight:600}
+"""),
     "clear": dict(list_rows=12, row_h=16.0, small_h=164, extra_css="""
 .al{font-size:11.2px;line-height:15px;height:16px}
 .al .o{font-size:9px}
@@ -133,6 +139,16 @@ LAYOUTS = {
 .sm .fx{font-size:10.3px;line-height:12px}
 """),
 }
+LAYOUTS["airy"] = dict(list_rows=10, row_h=17.6, small_h=172, small_pic=76, extra_css="""
+.al{font-family:"Avenir Next Condensed","Arial Narrow",sans-serif;font-size:13.2px;line-height:16.4px;height:17.6px;font-weight:500}
+.al .p{font-weight:700}
+.al .o{font-size:10.4px;font-weight:600}
+.al .n{width:17px}
+.sm .hd{font-size:14.8px;line-height:16.2px}
+.sm .fx{font-size:10.6px;line-height:12.4px}
+.kick{font-size:9.8px}
+.src{font-size:9.2px}
+""")
 LAYOUT = LAYOUTS[os.environ.get("PAGE_STYLE", "dense")]
 
 
@@ -152,13 +168,14 @@ def tier_chip(t):
 
 def card(s, n, x, y, w, h, pic_h, cls):
     svg = scenes.draw(s["scene"])
+    why = '<div class="why"><b>WHY IT MATTERS</b> %s</div>' % esc(s["why"]) if s.get("why") else ""
     return (
         '<div class="card %s" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx">'
         '<div class="pic" style="height:%dpx">%s<div class="num">%d</div><div class="badge">%s</div></div>'
-        '<div class="txt"><div class="kick">%s <span>· %s</span></div><div class="hd">%s</div><div class="fx">%s</div></div>'
+        '<div class="txt"><div class="kick">%s <span>· %s</span></div><div class="hd">%s</div><div class="fx">%s</div>%s</div>'
         '<div class="foot"><span class="src">%s</span>%s</div></div>'
     ) % (cls, x, y, w, h, pic_h, svg, n, esc(s["badge"]), esc(s["kicker"]), esc(s["place"]), esc(s["head"]),
-         rich(s["fact"]), esc(s["src"]), tier_chip(s["tier"]))
+         rich(s["fact"]), why, esc(s["src"]), tier_chip(s["tier"]))
 
 
 def map_box(x, y, w, h):
@@ -210,13 +227,13 @@ def page():
     top, gap = 184, 6
     mw = 224
     bw = (1008 - mw - 3 * gap) // 3
-    bh, bpic = 212, 86
+    bh, bpic = 212, 82
     for i in range(3):
         parts.append(card(d.DRAWN[i], i + 1, 8 + i * (bw + gap), top, bw, bh, bpic, "big"))
     parts.append(map_box(1016 - mw, top, mw, bh))
     # two rows of five small cards
     sw = (1008 - 4 * gap) // 5
-    sh, spic = LAYOUT["small_h"], 64
+    sh, spic = LAYOUT["small_h"], LAYOUT.get("small_pic", 64)
     for r in range(2):
         yy = top + bh + gap + r * (sh + gap)
         for c in range(5):
